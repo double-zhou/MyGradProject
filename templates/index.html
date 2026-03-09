@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>智学云 EduSmart - 智能在线教学平台</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+    <style>
+        .hero-section {
+            background: linear-gradient(135deg, #0d6efd 0%, #0099ff 100%);
+            color: white;
+            padding: 80px 0;
+            border-bottom-left-radius: 50px;
+            border-bottom-right-radius: 50px;
+        }
+        .course-card {
+            transition: transform 0.3s;
+            border: none;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+        }
+        .course-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+        }
+        .feature-icon {
+            font-size: 2.5rem;
+            color: #0d6efd;
+            margin-bottom: 1rem;
+        }
+    </style>
+</head>
+<body class="bg-light d-flex flex-column min-vh-100">
+
+<!-- 导航栏 -->
+<nav class="navbar navbar-expand-lg navbar-light bg-white shadow-sm sticky-top">
+    <div class="container">
+        <a class="navbar-brand fw-bold text-primary" href="/">
+            <i class="bi bi-mortarboard-fill"></i> 智学云 EduSmart
+        </a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarNav">
+            <ul class="navbar-nav ms-auto align-items-center">
+                {% if user.is_authenticated %}
+                    <li class="nav-item me-3">
+                        <span class="text-secondary">你好, {{ user.username }} ({{ user_role }})</span>
+                    </li>
+                    
+                    <!-- 仅为教师/管理员显示后台入口，学生不显示 -->
+                    {% if user.is_staff %}
+                    <li class="nav-item">
+                        <a href="/admin/" class="btn btn-outline-danger btn-sm" target="_blank">管理后台</a>
+                    </li>
+                    {% endif %}
+                    
+                    <li class="nav-item ms-2">
+                        <form action="{% url 'logout' %}" method="post" style="display:inline;">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-danger btn-sm">退出</button>
+                        </form>
+                    </li>
+                    <!-- 区块链：连接钱包按钮 -->
+                    <li class="nav-item ms-2" id="wallet-section">
+                        <button id="btn-connect-wallet" class="btn btn-warning btn-sm" onclick="connectWallet()">
+                            🦊 连接钱包
+                        </button>
+                    </li>
+                {% else %}
+                    <li class="nav-item">
+                        <a href="{% url 'login' %}" class="btn btn-primary px-4">登录 / 注册</a>
+                    </li>
+                {% endif %}
+            </ul>
+        </div>
+    </div>
+</nav>
+
+<!-- 主要内容区域 -->
+{% if user.is_authenticated %}
+    <!-- 登录后：学习仪表盘 -->
+    <div class="container py-5 flex-grow-1">
+        <div class="row mb-4">
+            <div class="col-md-12">
+                <div class="card bg-white border-0 shadow-sm p-4">
+                    <h2 class="fw-bold">👋 欢迎回来，开始今天的学习吧！</h2>
+                    <p class="text-muted">智能推荐算法已为你准备好以下内容</p>
+                </div>
+            </div>
+        </div>
+
+        <h4 class="mb-3 border-start border-4 border-primary ps-3">为你推荐的课程</h4>
+        <div class="row g-4">
+            {% for course in recommended_courses %}
+            <div class="col-md-4">
+                <div class="card h-100 course-card">
+                    <div style="height: 160px; background: #eee; display: flex; align-items: center; justify-content: center; overflow: hidden;">
+                        {% if course.cover_image %}
+                            <img src="/media/{{ course.cover_image }}" style="width:100%; height:100%; object-fit: cover;">
+                        {% else %}
+                            <i class="bi bi-image text-muted" style="font-size: 3rem;"></i>
+                        {% endif %}
+                    </div>
+                    <div class="card-body">
+                        <h5 class="card-title">{{ course.title }}</h5>
+                        <p class="card-text text-muted small">{{ course.description|truncatechars:50 }}</p>
+                        <div class="d-flex justify-content-between align-items-center mt-3">
+                            <span class="badge bg-light text-dark border">{{ course.tags }}</span>
+                            <a href="{% url 'core:course_detail' course.id %}" class="btn btn-sm btn-primary">开始学习</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% empty %}
+                <div class="col-12 text-center py-5">
+                    <p class="text-muted">暂无推荐课程，请等待教师发布。</p>
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+
+{% else %}
+    <!-- 未登录：Hero 宣传页 -->
+    <header class="hero-section text-center">
+        <div class="container">
+            <h1 class="display-4 fw-bold mb-3">基于知识图谱的智能教学平台</h1>
+            <p class="lead mb-4 opacity-75">个性化推荐 · 代码在线运行 · 知识可视化</p>
+            <a href="{% url 'login' %}" class="btn btn-light btn-lg px-5 fw-bold text-primary shadow">立即开启学习之旅</a>
+        </div>
+    </header>
+
+    <div class="container py-5 flex-grow-1">
+        <div class="row text-center mb-5">
+            <div class="col-md-4">
+                <i class="bi bi-diagram-3 feature-icon"></i>
+                <h5>知识图谱导航</h5>
+                <p class="text-muted small">可视化展示知识点关联，构建系统化知识体系。</p>
+            </div>
+            <div class="col-md-4">
+                <i class="bi bi-cpu feature-icon"></i>
+                <h5>AI 智能推荐</h5>
+                <p class="text-muted small">基于协同过滤算法，为你量身定制学习路径。</p>
+            </div>
+            <div class="col-md-4">
+                <i class="bi bi-code-slash feature-icon"></i>
+                <h5>在线代码沙箱</h5>
+                <p class="text-muted small">无需配置环境，网页端直接运行 Python 代码。</p>
+            </div>
+        </div>
+
+        <h4 class="text-center mb-4">热门课程预览</h4>
+        <div class="row g-4">
+            {% for course in demo_courses %}
+            <div class="col-md-3">
+                <div class="card h-100 border-0 shadow-sm">
+                    <div class="card-body">
+                        <h6 class="fw-bold">{{ course.title }}</h6>
+                        <span class="badge bg-info text-white">{{ course.tags }}</span>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+{% endif %}
+
+<!-- 底部版权信息 (修改部分) -->
+<footer class="bg-white py-4 mt-auto border-top">
+    <div class="container text-center text-muted small">
+        &copy; 2026 智学云 (EduSmart) 毕业设计项目展示 | 制作人：付玉州
+    </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/ethers@5.7.2/dist/ethers.umd.min.js"></script>
+
+{% if user.is_authenticated %}
+<script>
+// ============ 区块链：MetaMask 钱包绑定 ============
+async function connectWallet() {
+    if (typeof window.ethereum === 'undefined') {
+        alert('请先安装 MetaMask 浏览器插件！\nhttps://metamask.io');
+        return;
+    }
+
+    try {
+        // 1. 请求连接 MetaMask
+        const accounts = await window.ethereum.request({ method: 'eth_requestAccounts' });
+        const walletAddress = accounts[0];
+
+        // 2. 向后端请求 nonce
+        const nonceRes = await fetch('/core/api/connect_wallet/');
+        const nonceData = await nonceRes.json();
+
+        // 3. 使用 MetaMask 签名
+        const provider = new ethers.providers.Web3Provider(window.ethereum);
+        const signer = provider.getSigner();
+        const signature = await signer.signMessage(nonceData.message);
+
+        // 4. 将签名和地址发送给后端验证
+        const bindRes = await fetch('/core/api/connect_wallet/', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+            body: 'wallet_address=' + encodeURIComponent(walletAddress) + '&signature=' + encodeURIComponent(signature)
+        });
+        const bindData = await bindRes.json();
+
+        if (bindData.success) {
+            alert('✅ 钱包绑定成功！地址: ' + walletAddress);
+            updateWalletUI(walletAddress);
+        } else {
+            alert('❌ 绑定失败: ' + (bindData.error || '未知错误'));
+        }
+    } catch (err) {
+        console.error(err);
+        alert('连接钱包失败: ' + err.message);
+    }
+}
+
+function updateWalletUI(address) {
+    const btn = document.getElementById('btn-connect-wallet');
+    const shortAddr = address.substring(0, 6) + '...' + address.substring(38);
+    btn.innerHTML = '🦊 ' + shortAddr;
+    btn.classList.remove('btn-warning');
+    btn.classList.add('btn-success');
+    btn.onclick = null;
+}
+
+// 页面加载时检查钱包状态
+fetch('/core/api/wallet_info/')
+    .then(r => r.json())
+    .then(data => {
+        if (data.connected) {
+            updateWalletUI(data.wallet_address);
+            // 在导航栏追加余额显示
+            const walletSection = document.getElementById('wallet-section');
+            const balanceBadge = document.createElement('span');
+            balanceBadge.className = 'badge bg-info ms-2';
+            balanceBadge.style.fontSize = '0.85rem';
+            balanceBadge.innerHTML = '💎 ' + data.edu_balance + ' EDU';
+            walletSection.appendChild(balanceBadge);
+        }
+    })
+    .catch(() => {});
+</script>
+{% endif %}
+</body>
+</html>

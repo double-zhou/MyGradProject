@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>登录 - 智学云 EduSmart</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body { background-color: #f5f7fa; display: flex; align-items: center; justify-content: center; height: 100vh; }
+        .login-card { width: 100%; max-width: 400px; border: none; box-shadow: 0 10px 25px rgba(0,0,0,0.05); }
+        .login-header { background: #0d6efd; color: white; padding: 30px 20px; text-align: center; border-radius: 8px 8px 0 0; }
+    </style>
+</head>
+<body>
+    <div class="card login-card">
+        <div class="login-header">
+            <h4><i class="bi bi-mortarboard-fill"></i> 智学云 EduSmart</h4>
+            <p class="mb-0 opacity-75">学生端登录入口</p>
+        </div>
+        <div class="card-body p-4">
+            <form method="post">
+                {% csrf_token %}
+
+                {% if form.errors %}
+                    <div class="alert alert-danger small">
+                        用户名或密码错误，请重试。
+                    </div>
+                {% endif %}
+
+                <div class="mb-3">
+                    <label class="form-label">用户名</label>
+                    <input type="text" name="username" class="form-control" required autofocus>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">密码</label>
+                    <input type="password" name="password" class="form-control" required>
+                </div>
+
+                <div class="d-grid gap-2 mt-4">
+                    <button type="submit" class="btn btn-primary btn-lg">立即登录</button>
+                </div>
+            </form>
+            <div class="text-center mt-3">
+                <small class="text-muted">还没有账号？请联系管理员或教师注册。</small>
+            </div>
+            <!-- 增加返回首页链接 -->
+             <div class="text-center mt-2">
+                <a href="/" class="small text-decoration-none">返回首页</a>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

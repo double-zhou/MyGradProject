@@ -1,0 +1,52 @@
+﻿[dotenv@17.3.1] injecting env (2) from .env -- tip: 鈿欙笍  enable debug logging with { debug: true }
+npx : Error HH8: There's one or more errors in your 
+config file:
+所在位置 行:1 字符: 1
++ npx hardhat run scripts/deploy.js --network sepoli
+a --show-stack-trac ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (Error  
+   HH8: Ther...ur config file::String) [], RemoteE  
+  xception
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+
+  * Invalid account: #0 for network: sepolia - priva
+te key too short, expected 32 bytes
+
+To learn more about Hardhat's configuration, please 
+go to https://hardhat.org/config/
+
+HardhatError: HH8: There's one or more errors in you
+r config file:
+
+  * Invalid account: #0 for network: sepolia - priva
+te key too short, expected 32 bytes
+
+To learn more about Hardhat's configuration, please 
+go to https://hardhat.org/config/
+    at validateConfig (D:\妗岄潰\project\MyGradProject\
+blockchain\node_modules\hardhat\src\internal\core\co
+nfig\config-validation.ts:367:9)
+    at loadConfigAndTasks (D:\妗岄潰\project\MyGradProj
+ect\blockchain\node_modules\hardhat\src\internal\cor
+e\config\config-loading.ts:108:17)
+    at main (D:\妗岄潰\project\MyGradProject\blockchain
+\node_modules\hardhat\src\internal\cli\cli.ts:219:62
+)
+    at Object.<anonymous> (D:\妗岄潰\project\MyGradProj
+ect\blockchain\node_modules\hardhat\src\internal\cli
+\cli.ts:455:1)
+    at Module._compile (node:internal/modules/cjs/lo
+ader:1364:14)
+    at Object.Module._extensions..js (node:internal/
+modules/cjs/loader:1422:10)
+    at Module.load (node:internal/modules/cjs/loader
+:1203:32)
+    at Function.Module._load (node:internal/modules/
+cjs/loader:1019:12)
+    at Module.require (node:internal/modules/cjs/loa
+der:1231:19)
+    at require (node:internal/modules/helpers:177:18
+)

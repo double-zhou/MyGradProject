@@ -1,0 +1,22 @@
+﻿[dotenv@17.3.1] injecting env (2) from .env -- tip: 馃攼 encrypt with Dotenvx: https://dotenvx.com
+npx : Error HH8: There's one or more errors in your 
+config file:
+所在位置 行:1 字符: 1
++ npx hardhat run scripts/deploy.js --network sepoli
+a 2>&1 | Out-File - ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+~~~~~~
+    + CategoryInfo          : NotSpecified: (Error  
+   HH8: Ther...ur config file::String) [], RemoteE  
+  xception
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+
+  * Invalid account: #0 for network: sepolia - priva
+te key too short, expected 32 bytes
+
+To learn more about Hardhat's configuration, please 
+go to https://hardhat.org/config/
+
+For more info go to https://hardhat.org/HH8 or run H
+ardhat with --show-stack-traces
